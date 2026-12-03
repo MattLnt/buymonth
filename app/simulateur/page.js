@@ -6,6 +6,7 @@ import { getConfigMensualite } from '@/lib/settings'
 import { prixDecaisse, libellePrixPublic } from '@/lib/regime'
 import { lireBienExterne } from '@/lib/bienExterne'
 import { getT } from '@/lib/i18n/server'
+import { bienEnLangue } from '@/lib/bienLangue'
 import { libelleProvince } from '@/app/components/dashboard/libelles'
 
 export const dynamic = 'force-dynamic'
@@ -19,9 +20,9 @@ export default async function SimulateurPage({ searchParams }) {
   if (bienId) {
     bien = await prisma.bien.findUnique({
       where: { id: bienId },
-      select: { id: true, titre: true, prixTotal: true, regime: true, mensualite: true, ville: true, province: true, images: true },
+      select: { id: true, titre: true, titreNl: true, prixTotal: true, regime: true, mensualite: true, ville: true, province: true, images: true },
     })
-    if (bien) bien = { ...bien, prixDecaisse: prixDecaisse(bien.prixTotal, bien.regime) }
+    if (bien) bien = { ...bienEnLangue(bien, lang), prixDecaisse: prixDecaisse(bien.prixTotal, bien.regime) }
   }
 
   // Pas de bien en base : le visiteur arrive peut-être du configurateur d'un partenaire,

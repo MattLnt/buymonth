@@ -150,14 +150,19 @@ function StatutSelect({ value, onChange }) {
   )
 }
 
-export function BienForm({ initial = null, mode = 'create', projets = [], cfg = null }) {
+// `admin` : formulaire ouvert par l'admin BuyMonth sur le bien d'un promoteur
+// (enregistrement via /api/admin/biens/[id], retour vers la fiche du promoteur).
+export function BienForm({ initial = null, mode = 'create', projets = [], cfg = null, admin = false }) {
   const router = useRouter()
   const { lang, t } = useLang()
+  const retour = admin ? `/dashboard/admin/clients/${initial?.clientId}` : '/dashboard/client/biens'
   const [form, setForm] = useState({
     projet: initial?.projet || 'Hors projet',
     unite: initial?.unite || '',
     titre: initial?.titre || '',
     description: initial?.description || '',
+    titreNl: initial?.titreNl || '',
+    descriptionNl: initial?.descriptionNl || '',
     type: initial?.type || '',
     prixTotal: initial?.prixTotal || '',
     regime: initial?.regime || '',
@@ -182,6 +187,8 @@ export function BienForm({ initial = null, mode = 'create', projets = [], cfg = 
   const [loading, setLoading] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  // Langue de l'annonce en cours de saisie (titre + description)
+  const [langueAnnonce, setLangueAnnonce] = useState('fr')
 
   // Liste des projets existants (hors "Hors projet"), sans doublon
   const projetsExistants = [...new Set(projets.filter((p) => p && p !== 'Hors projet'))]
@@ -212,6 +219,7 @@ export function BienForm({ initial = null, mode = 'create', projets = [], cfg = 
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (!form.titre) setLangueAnnonce('fr')
     if (!isFormValid) { setError(form.regime ? t('Titre et prix valides requis.', 'Geldige titel en prijs vereist.') : t('Choisissez le régime fiscal du bien.', 'Kies het fiscaal regime van het pand.')); return }
     // Au moins une photo obligatoire pour un bien visible en ligne
     if (estVisible && photos.length === 0) {
@@ -224,14 +232,14 @@ export function BienForm({ initial = null, mode = 'create', projets = [], cfg = 
     setLoading(true); setError('')
 
     try {
-      const res = await fetch('/api/biens', {
+      const res = await fetch(admin ? `/api/admin/biens/${initial.id}` : '/api/biens', {
         method: mode === 'edit' ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, projet: projetFinal, images: photos, ...(mode === 'edit' ? { id: initial.id } : {}) }),
       })
       const data = await res.json()
       if (!res.ok) { setError(data.error || t('Erreur.', 'Fout.')); setLoading(false); return }
-      router.push('/dashboard/client/biens')
+      router.push(retour)
       router.refresh()
     } catch {
       setError(t('Erreur réseau.', 'Netwerkfout.')); setLoading(false)
@@ -241,8 +249,8 @@ export function BienForm({ initial = null, mode = 'create', projets = [], cfg = 
   async function confirmerSuppression() {
     setDeleting(true)
     try {
-      const res = await fetch(`/api/biens?id=${initial.id}`, { method: 'DELETE' })
-      if (res.ok) { router.push('/dashboard/client/biens'); router.refresh() }
+      const res = await fetch(admin ? `/api/admin/biens/${initial.id}` : `/api/biens?id=${initial.id}`, { method: 'DELETE' })
+      if (res.ok) { router.push(retour); router.refresh() }
       else setDeleting(false)
     } catch { setDeleting(false) }
   }
@@ -302,12 +310,48 @@ export function BienForm({ initial = null, mode = 'create', projets = [], cfg = 
 
             <FormSection icon={ic.doc} title={t('Informations générales', 'Algemene informatie')} subtitle={t('Titre, type et description du bien', 'Titel, type en beschrijving van het pand')}>
               <div style={{ marginBottom: 16 }}>
-                <FormInput label={t("Titre de l'annonce", 'Titel van de advertentie')} name="titre" value={form.titre} onChange={handle('titre')} placeholder={t('Bel appartement neuf 2 chambres', 'Mooi nieuwbouwappartement met 2 slaapkamers')} required />
-              </div>
-              <div style={{ marginBottom: 16 }}>
                 <FormSelect label={t('Type de bien', 'Type pand')} value={form.type} onChange={(v) => setField('type', v)} options={TYPES.map((x) => ({ value: x, label: libelleType(x, lang) }))} placeholder={t('Sélectionner un type', 'Selecteer een type')} />
               </div>
-              <FormInput label="Description" name="description" type="textarea" value={form.description} onChange={handle('description')} placeholder={t('Points forts, emplacement, particularités...', 'Troeven, ligging, bijzonderheden...')} />
+
+              {/* Annonce en français (obligatoire) et en néerlandais (facultatif) */}
+              <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                {[
+                  { v: 'fr', l: 'Français', rempli: !!form.titre },
+                  { v: 'nl', l: 'Nederlands', rempli: !!(form.titreNl || form.descriptionNl) },
+                ].map((o) => {
+                  const actif = langueAnnonce === o.v
+                  return (
+                    <button key={o.v} type="button" onClick={() => setLangueAnnonce(o.v)} style={{
+                      display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', borderRadius: 9, cursor: 'pointer', fontSize: 13, fontWeight: 600,
+                      border: `1.5px solid ${actif ? '#193B5E' : '#E8EDF2'}`, background: actif ? '#193B5E' : '#FAFDFD', color: actif ? '#fff' : '#5A6B7D',
+                    }}>
+                      {o.l}
+                      <span style={{ width: 7, height: 7, borderRadius: '50%', background: o.rempli ? '#7CB8A8' : (actif ? 'rgba(255,255,255,0.35)' : '#D5DCE5') }} />
+                    </button>
+                  )
+                })}
+              </div>
+              <p style={{ fontSize: 12, color: '#8A92A6', margin: '0 0 14px', lineHeight: 1.5 }}>
+                {langueAnnonce === 'fr'
+                  ? t('Version française, obligatoire. Elle est aussi montrée aux visiteurs néerlandophones si la version NL est vide.', 'Franse versie, verplicht. Ze wordt ook getoond aan Nederlandstalige bezoekers als de NL-versie leeg is.')
+                  : t('Version néerlandaise, facultative. Elle est montrée aux visiteurs qui consultent le site en néerlandais.', 'Nederlandse versie, optioneel. Ze wordt getoond aan bezoekers die de website in het Nederlands bekijken.')}
+              </p>
+
+              {langueAnnonce === 'fr' ? (
+                <>
+                  <div style={{ marginBottom: 16 }}>
+                    <FormInput label={t("Titre de l'annonce (FR)", 'Titel van de advertentie (FR)')} name="titre" value={form.titre} onChange={handle('titre')} placeholder="Bel appartement neuf 2 chambres" required />
+                  </div>
+                  <FormInput label="Description (FR)" name="description" type="textarea" value={form.description} onChange={handle('description')} placeholder="Points forts, emplacement, particularités..." />
+                </>
+              ) : (
+                <>
+                  <div style={{ marginBottom: 16 }}>
+                    <FormInput label={t("Titre de l'annonce (NL)", 'Titel van de advertentie (NL)')} name="titreNl" value={form.titreNl} onChange={handle('titreNl')} placeholder="Mooi nieuwbouwappartement met 2 slaapkamers" />
+                  </div>
+                  <FormInput label={t('Description (NL)', 'Beschrijving (NL)')} name="descriptionNl" type="textarea" value={form.descriptionNl} onChange={handle('descriptionNl')} placeholder="Troeven, ligging, bijzonderheden..." />
+                </>
+              )}
             </FormSection>
 
             <FormSection icon={ic.euro} title={t('Prix & régime fiscal', 'Prijs & fiscaal regime')} subtitle={t('La mensualité est calculée automatiquement sur le prix TVA comprise', 'Het maandbedrag wordt automatisch berekend op de prijs incl. btw')}>

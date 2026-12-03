@@ -16,7 +16,7 @@ export async function POST(req) {
   const { t } = await getT()
   try {
     const session = await getServerSession(authOptions)
-    if (!session?.user?.email) {
+    if (!session?.user?.id) {
       return NextResponse.json({ error: t('Non autorisé.', 'Niet toegestaan.') }, { status: 401 })
     }
 
@@ -27,7 +27,7 @@ export async function POST(req) {
 
     // Client courant (via l'utilisateur connecté)
     const client = await prisma.client.findFirst({
-      where: { user: { email: session.user.email } },
+      where: { userId: session.user.id },
       select: { id: true, formule: true, stripeSubId: true, subStatus: true },
     })
     if (!client) {

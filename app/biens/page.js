@@ -5,6 +5,7 @@ import PublicFooter from '@/app/components/PublicFooter'
 import { filtreClientDiffusable } from '@/lib/facturation'
 import { getConfigMensualite } from '@/lib/settings'
 import { getT } from '@/lib/i18n/server'
+import { bienEnLangue } from '@/lib/bienLangue'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,16 +35,16 @@ export default async function BiensPublicPage() {
       id: true, titre: true, mensualite: true, prixTotal: true, type: true,
       ville: true, province: true, chambres: true, sallesDeBain: true,
       surface: true, terrasse: true, jardin: true, statut: true, images: true, description: true,
-      demo: true, regime: true,
+      titreNl: true, descriptionNl: true, demo: true, regime: true,
     },
   })
   const cfg = await getConfigMensualite()
-  const { t } = await getT()
+  const { lang, t } = await getT()
 
   // Biens de démonstration (fictifs) : affichés tant qu'aucun vrai bien n'est en ligne.
   // Dès qu'un vrai bien est publié, les démos sortent de la vitrine (leur URL reste accessible).
   const aDesVraisBiens = tous.some((b) => !b.demo)
-  const biens = aDesVraisBiens ? tous.filter((b) => !b.demo) : tous
+  const biens = (aDesVraisBiens ? tous.filter((b) => !b.demo) : tous).map((b) => bienEnLangue(b, lang))
 
   const WRAP = { maxWidth: 1240, margin: '0 auto', padding: '0 24px' }
   const HERO_IMG = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=2000&q=80'

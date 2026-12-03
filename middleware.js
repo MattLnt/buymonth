@@ -5,6 +5,8 @@ import { LANG_COOKIE, LANG_HEADER } from '@/lib/i18n/config'
 const STATUTS_ACTIFS = ['active', 'trialing']
 
 function aAcces(token) {
+  // Facturation manuelle (hors plateforme) accordée par l'admin
+  if (token.facturationManuelle) return true
   // Abonnement Stripe actif
   if (token.subStatus && STATUTS_ACTIFS.includes(token.subStatus)) return true
   // OU essai gratuit admin en cours

@@ -30,6 +30,34 @@ export default async function AbonnementPage({ searchParams }) {
   })
   const facturation = decompteFacturation(biens, client.formule)
 
+  // Facturation manuelle (hors plateforme) sans abonnement par carte : rien à payer ici.
+  if (client.facturationManuelle && !client.stripeSubId) {
+    return (
+      <>
+        <PageHeader title={t('Abonnement', 'Abonnement')} subtitle={t('Gérez votre accès à la plateforme BuyMonth.', 'Beheer uw toegang tot het BuyMonth-platform.')} />
+        <div style={{ background: '#fff', border: '1px solid #EEF2F7', borderRadius: 16, padding: 28 }}>
+          <h2 style={{ fontSize: 17, fontWeight: 700, color: '#193B5E', margin: '0 0 10px' }}>{t('Facturation manuelle', 'Manuele facturatie')}</h2>
+          <p style={{ fontSize: 14, color: '#5A6B7D', margin: '0 0 20px', lineHeight: 1.6 }}>
+            {t(
+              "Votre abonnement est facturé directement par BuyMonth : aucune carte n'est nécessaire. Vos biens actifs et sous option sont en ligne.",
+              'Uw abonnement wordt rechtstreeks door BuyMonth gefactureerd: er is geen kaart nodig. Uw actieve panden en panden in optie staan online.'
+            )}
+          </p>
+          <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap', borderTop: '1px solid #F2F5FA', paddingTop: 18 }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#8A92A6', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 }}>{t('Formule', 'Formule')}</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#193B5E' }}>{facturation.formuleLabel}</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#8A92A6', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 }}>{t('Biens facturés', 'Gefactureerde panden')}</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#193B5E' }}>{facturation.actifs}</div>
+            </div>
+          </div>
+        </div>
+      </>
+    )
+  }
+
   // Facturation ancree au 1er du mois (dossier V9, partie 8.1). Le mois partiel
   // entre l'activation et ce 1er est facture au prorata : on l'estime ici pour
   // que le promoteur sache ce qu'il va payer avant de cliquer.

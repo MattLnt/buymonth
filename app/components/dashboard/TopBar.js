@@ -54,6 +54,7 @@ export function TopBar({ societe, email, statut, role = 'client', collapsed, onT
   const statutConfig = {
     active: { label: t('Abonné', 'Geabonneerd'), color: '#7CB8A8', bg: 'rgba(124,184,168,0.16)', dot: '#7CB8A8' },
     trialing: { label: t('Essai gratuit', 'Gratis proefperiode'), color: '#E8B563', bg: 'rgba(232,181,99,0.16)', dot: '#E8B563' },
+    manuel: { label: t('Facturation manuelle', 'Manuele facturatie'), color: '#7CB8A8', bg: 'rgba(124,184,168,0.16)', dot: '#7CB8A8' },
     admin: { label: 'Administrateur', color: '#E8B563', bg: 'rgba(232,181,99,0.16)', dot: '#E8B563' },
     none: { label: t('Sans abonnement', 'Geen abonnement'), color: 'rgba(255,255,255,0.7)', bg: 'rgba(255,255,255,0.08)', dot: 'rgba(255,255,255,0.5)' },
   }

@@ -254,10 +254,15 @@ export function AdminBiensExplorer({ biens }) {
                 </div>
               </div>
 
-              <Link href={`/biens/${b.id}`} target="_blank" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '11px 14px', borderRadius: 10, border: '1.5px solid #E8EDF2', background: '#fff', color: '#193B5E', fontSize: 13.5, fontWeight: 600, textDecoration: 'none' }}>
-                Voir le bien
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7CB8A8" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
-              </Link>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <Link href={`/dashboard/admin/biens/${b.id}`} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '11px 14px', borderRadius: 10, background: '#193B5E', color: '#fff', fontSize: 13.5, fontWeight: 600, textDecoration: 'none' }}>
+                  Modifier
+                </Link>
+                <Link href={`/biens/${b.id}`} target="_blank" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '11px 14px', borderRadius: 10, border: '1.5px solid #E8EDF2', background: '#fff', color: '#193B5E', fontSize: 13.5, fontWeight: 600, textDecoration: 'none' }}>
+                  Voir le bien
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7CB8A8" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
+                </Link>
+              </div>
             </div>
           ))}
         </div>
@@ -298,6 +303,7 @@ export function AdminBiensExplorer({ biens }) {
                       <DemoToggle bien={b} onDone={() => router.refresh()} />
                     </td>
                     <td style={{ padding: '12px 18px' }}>
+                      <Link href={`/dashboard/admin/biens/${b.id}`} style={{ fontSize: 12.5, color: '#193B5E', textDecoration: 'none', fontWeight: 600, whiteSpace: 'nowrap', marginRight: 14 }}>Modifier</Link>
                       <Link href={`/biens/${b.id}`} target="_blank" style={{ fontSize: 12.5, color: '#7CB8A8', textDecoration: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}>Voir →</Link>
                     </td>
                   </tr>

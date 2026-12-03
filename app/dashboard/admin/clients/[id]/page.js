@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { PageHeader, StatCard } from '@/app/components/dashboard/Ui'
 import { EssaiCard } from './EssaiCard'
+import { FacturationManuelleCard } from './FacturationManuelleCard'
 import { ClientEditForm } from './ClientEditForm'
 import { RoutageLeadsForm } from '@/app/components/dashboard/RoutageLeadsForm'
 
@@ -89,7 +90,7 @@ export default async function AdminClientDetailPage({ params }) {
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 14 }}>
                 {client.biens.map((b) => (
-                  <div key={b.id} style={{ border: '1px solid #EEF2F7', borderRadius: 12, overflow: 'hidden', background: '#FAFBFE' }}>
+                  <Link key={b.id} href={`/dashboard/admin/biens/${b.id}`} title="Modifier ce bien" style={{ display: 'block', textDecoration: 'none', border: '1px solid #EEF2F7', borderRadius: 12, overflow: 'hidden', background: '#FAFBFE' }}>
                     <div style={{ height: 110, background: '#EEF2F7', position: 'relative' }}>
                       {b.images?.[0] ? (
                         <img src={b.images[0]} alt={b.titre} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -111,16 +112,20 @@ export default async function AdminClientDetailPage({ params }) {
                       <div style={{ fontSize: 13.5, fontWeight: 600, color: '#193B5E', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.titre}</div>
                       {b.ville && <div style={{ fontSize: 11.5, color: '#A9B0BE', marginBottom: 6 }}>{b.ville}</div>}
                       <div style={{ fontSize: 15, fontWeight: 700, color: '#7CB8A8' }}>{b.mensualite?.toLocaleString('fr-BE')} €<span style={{ fontSize: 11, color: '#A9B0BE', fontWeight: 500 }}>/mois</span></div>
+                      <div style={{ fontSize: 12, fontWeight: 600, color: '#193B5E', marginTop: 6 }}>Modifier →</div>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}
           </div>
         </div>
 
-        {/* Colonne droite : essai */}
+        {/* Colonne droite : facturation manuelle + essai */}
+        <div>
+        <FacturationManuelleCard client={{ id: client.id, facturationManuelle: client.facturationManuelle, subStatus: client.subStatus }} />
         <EssaiCard client={{ id: client.id, trialEndsAt: client.trialEndsAt, widgetsGratuits: client.widgetsGratuits, subStatus: client.subStatus }} />
+        </div>
       </div>
     </>
   )

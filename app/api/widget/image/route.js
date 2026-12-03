@@ -79,7 +79,7 @@ export async function GET(req) {
   if (bienId) {
     const bien = await prisma.bien.findUnique({
       where: { id: bienId },
-      include: { client: { select: { subStatus: true, impayeDepuis: true } } },
+      include: { client: { select: { subStatus: true, impayeDepuis: true, facturationManuelle: true } } },
     })
     // Diffusable seulement si le bien est visible ET son promoteur abonné
     if (bien && bien.published && estPromoteurActif(bien.client)) {

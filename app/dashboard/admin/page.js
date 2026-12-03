@@ -11,7 +11,7 @@ const ABO_MENSUEL = 500 // € / mois par abonné actif
 export default async function AdminDashboard() {
   const [clients, biens, leads, widgetPayments, derniersLeads] = await Promise.all([
     prisma.client.findMany({
-      select: { id: true, societe: true, subStatus: true, trialEndsAt: true, createdAt: true, _count: { select: { biens: true } } },
+      select: { id: true, societe: true, subStatus: true, trialEndsAt: true, facturationManuelle: true, createdAt: true, _count: { select: { biens: true } } },
       orderBy: { createdAt: 'desc' },
     }),
     prisma.bien.count(),
@@ -30,7 +30,7 @@ export default async function AdminDashboard() {
   // Statut des clients
   let nbAbonnes = 0, nbEssai = 0, nbSans = 0
   clients.forEach((c) => {
-    if (c.subStatus === 'active') nbAbonnes++
+    if (c.subStatus === 'active' || c.facturationManuelle) nbAbonnes++
     else if (c.subStatus === 'trialing' || (c.trialEndsAt && new Date(c.trialEndsAt) > now)) nbEssai++
     else nbSans++
   })

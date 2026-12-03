@@ -8,15 +8,7 @@ const nextConfig = {
       { protocol: 'https', hostname: 'images.unsplash.com' },
     ],
   },
-  async rewrites() {
-    return {
-      beforeFiles: [
-        // La home (/) sert la vitrine pro, sans afficher /pro dans l'URL.
-        // /pro reste accessible directement.
-        { source: '/', destination: '/pro' },
-      ],
-    }
-  },
+  // La home (/) est l'accueil à 2 entrées (app/page.js) ; la vitrine pro reste sur /pro.
 };
 
 export default nextConfig;

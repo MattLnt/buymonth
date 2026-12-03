@@ -27,6 +27,8 @@ export async function POST(req) {
         clientId: client.id,
         titre: `${src.titre} (copie)`,
         description: src.description,
+        titreNl: src.titreNl ? `${src.titreNl} (kopie)` : null,
+        descriptionNl: src.descriptionNl,
         prixTotal: src.prixTotal,
         regime: src.regime,
         mensualite: src.mensualite,

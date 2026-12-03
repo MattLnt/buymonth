@@ -41,6 +41,13 @@ export function PhotoUploader({ photos, setPhotos, uploading, setUploading, setE
     setPhotos(photos.filter((_, i) => i !== idx))
   }
 
+  // La photo principale est la première de la liste : on y remonte celle choisie,
+  // les autres gardent leur ordre.
+  function rendrePrincipale(idx) {
+    if (idx === 0) return
+    setPhotos([photos[idx], ...photos.filter((_, i) => i !== idx)])
+  }
+
   return (
     <div>
       <input ref={inputRef} type="file" accept="image/*" multiple onChange={handleFiles} style={{ display: 'none' }} />
@@ -48,10 +55,19 @@ export function PhotoUploader({ photos, setPhotos, uploading, setUploading, setE
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: 12 }}>
         {photos.map((url, idx) => (
           <div key={idx} style={{ position: 'relative', aspectRatio: '4/3', borderRadius: 12, overflow: 'hidden', border: '1px solid #EEF2F7', background: `url(${url}) center/cover` }}>
-            {idx === 0 && (
+            {idx === 0 ? (
               <span style={{ position: 'absolute', top: 6, left: 6, background: 'rgba(124,184,168,0.95)', color: '#16324F', fontSize: 10, fontWeight: 700, padding: '3px 8px', borderRadius: 20 }}>
                 {t('Principale', 'Hoofdfoto')}
               </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => rendrePrincipale(idx)}
+                title={t('Mettre en photo principale', 'Instellen als hoofdfoto')}
+                style={{ position: 'absolute', left: 6, bottom: 6, background: 'rgba(20,20,20,0.6)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, padding: '4px 9px', borderRadius: 20 }}
+              >
+                {t('Mettre en principale', 'Als hoofdfoto')}
+              </button>
             )}
             <button type="button" onClick={() => removePhoto(idx)} style={{ position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: '50%', background: 'rgba(20,20,20,0.6)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
@@ -83,7 +99,7 @@ export function PhotoUploader({ photos, setPhotos, uploading, setUploading, setE
       </div>
 
       <p style={{ fontSize: 12, color: '#A9B0BE', margin: '12px 0 0' }}>
-        {photos.length}/{max} {t("photos · La première est l'image principale du bien.", "foto's · De eerste is de hoofdfoto van het pand.")}
+        {photos.length}/{max} {t("photos · Cliquez sur « Mettre en principale » pour choisir l'image mise en avant.", "foto's · Klik op « Als hoofdfoto » om de uitgelichte foto te kiezen.")}
       </p>
     </div>
   )

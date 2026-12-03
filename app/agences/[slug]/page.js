@@ -6,13 +6,14 @@ import PublicFooter from '@/app/components/PublicFooter'
 import { estPromoteurActif } from '@/lib/facturation'
 import { getConfigMensualite } from '@/lib/settings'
 import { getT } from '@/lib/i18n/server'
+import { bienEnLangue } from '@/lib/bienLangue'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }) {
   const { slug } = await params
   const { t } = await getT()
-  const client = await prisma.client.findUnique({ where: { slug }, select: { societe: true, subStatus: true, impayeDepuis: true } })
+  const client = await prisma.client.findUnique({ where: { slug }, select: { societe: true, subStatus: true, impayeDepuis: true, facturationManuelle: true } })
   if (!client || !estPromoteurActif(client)) return { title: t('Agence introuvable — BuyMonth', 'Vastgoedkantoor niet gevonden — BuyMonth') }
   return {
     title: t(`${client.societe} — Biens en mensualités | BuyMonth`, `${client.societe} — Panden in maandbedragen | BuyMonth`),
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }) {
 
 export default async function AgencePage({ params }) {
   const { slug } = await params
-  const { t } = await getT()
+  const { lang, t } = await getT()
 
   const client = await prisma.client.findUnique({
     where: { slug },
@@ -38,6 +39,7 @@ export default async function AgencePage({ params }) {
       adresse: true,
       subStatus: true,
       impayeDepuis: true,
+      facturationManuelle: true,
       biens: {
         where: { statut: { in: ['ACTIF', 'OPTION'] } },
         orderBy: { createdAt: 'desc' },
@@ -45,7 +47,7 @@ export default async function AgencePage({ params }) {
           id: true, titre: true, mensualite: true, prixTotal: true, type: true,
           ville: true, province: true, chambres: true, sallesDeBain: true,
           surface: true, terrasse: true, jardin: true, statut: true, images: true, description: true,
-          regime: true, demo: true,
+          titreNl: true, descriptionNl: true, regime: true, demo: true,
         },
       },
     },
@@ -115,7 +117,7 @@ export default async function AgencePage({ params }) {
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 22 }}>
-            {client.biens.map((bien) => (
+            {client.biens.map((b) => bienEnLangue(b, lang)).map((bien) => (
               <BienPublicCard key={bien.id} bien={bien} cfg={cfg} />
             ))}
           </div>

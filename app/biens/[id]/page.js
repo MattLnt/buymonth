@@ -5,26 +5,28 @@ import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { BienFiche } from '@/app/components/public/BienFiche'
 import { estPromoteurActif } from '@/lib/facturation'
+import { getLang } from '@/lib/i18n/server'
+import { bienEnLangue } from '@/lib/bienLangue'
 
 export const dynamic = 'force-dynamic'
 
 export default async function BienDetailPage({ params }) {
   const { id } = await params
 
-  const bien = await prisma.bien.findUnique({
+  const brut = await prisma.bien.findUnique({
     where: { id },
-    include: { client: { select: { id: true, userId: true, societe: true, slug: true, logoUrl: true, telephone: true, subStatus: true, impayeDepuis: true } } },
+    include: { client: { select: { id: true, userId: true, societe: true, slug: true, logoUrl: true, telephone: true, subStatus: true, impayeDepuis: true, facturationManuelle: true } } },
   })
 
   // Le bien n'existe pas du tout → retour au catalogue
-  if (!bien) redirect('/biens')
+  if (!brut) redirect('/biens')
+  const bien = bienEnLangue(brut, await getLang())
 
   // Est-ce le propriétaire connecté qui regarde son propre bien ?
   const session = await getServerSession(authOptions)
   let estProprietaire = false
-  if (session?.user?.email) {
-    const user = await prisma.user.findUnique({ where: { email: session.user.email }, select: { id: true } })
-    estProprietaire = !!user && user.id === bien.client?.userId
+  if (session?.user?.id) {
+    estProprietaire = session.user.id === bien.client?.userId
   }
 
   // Le bien est-il diffusé publiquement ? (publié ET promoteur abonné)
