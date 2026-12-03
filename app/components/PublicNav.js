@@ -6,9 +6,9 @@ import { useSession, signOut } from "next-auth/react";
 import { useLang } from "@/app/components/i18n/LangProvider";
 import LangSwitcher from "@/app/components/i18n/LangSwitcher";
 
-// `opaque` : fond navy plein dès le haut de page (page promoteur, dont le haut de page
-// prend les couleurs choisies par le promoteur et ne doit pas passer sous le menu).
-export default function PublicNav({ variant = "dark", opaque = false }) {
+// variant "clair" : menu blanc en permanence, logo en couleurs et liens foncés. Utilisé sur
+// la page promoteur, dont le haut de page prend les couleurs choisies par le promoteur.
+export default function PublicNav({ variant = "dark" }) {
   const { status } = useSession();
   const { t } = useLang();
   const isLoggedIn = status === "authenticated";
@@ -34,7 +34,8 @@ export default function PublicNav({ variant = "dark", opaque = false }) {
 
   // La nav est "claire" (texte foncé) uniquement quand variant=light ET pas scrollée ET menu fermé.
   // Dès qu'on scrolle (fond navy) ou que le menu mobile est ouvert, on repasse en texte clair.
-  const lightMode = variant === "light" && !scrolled && !menuOpen;
+  const clair = variant === "clair";
+  const lightMode = ((variant === "light" && !scrolled) || clair) && !menuOpen;
 
   const linkColor = lightMode ? "rgba(25,59,94,0.72)" : "rgba(255,255,255,0.75)";
   const loginColor = lightMode ? "#193B5E" : "#fff";
@@ -53,10 +54,10 @@ export default function PublicNav({ variant = "dark", opaque = false }) {
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 200,
         padding: "0 32px", height: 64,
         display: "flex", alignItems: "center", justifyContent: "space-between",
-        background: menuOpen ? "#193B5E" : (scrolled || opaque) ? "rgba(25,59,94,0.95)" : "rgba(25,59,94,0)",
+        background: menuOpen ? "#193B5E" : clair ? "rgba(255,255,255,0.97)" : scrolled ? "rgba(25,59,94,0.95)" : "rgba(25,59,94,0)",
         backdropFilter: scrolled && !menuOpen ? "blur(20px) saturate(180%)" : "none",
         WebkitBackdropFilter: scrolled && !menuOpen ? "blur(20px) saturate(180%)" : "none",
-        borderBottom: menuOpen ? "1px solid rgba(255,255,255,0.07)" : `1px solid ${scrolled ? "rgba(255,255,255,0.08)" : "transparent"}`,
+        borderBottom: menuOpen ? "1px solid rgba(255,255,255,0.07)" : `1px solid ${clair ? "#E8EDF2" : scrolled ? "rgba(255,255,255,0.08)" : "transparent"}`,
         transition: "background 0.4s ease, border-color 0.3s ease",
       }}>
         <Link href="/biens" onClick={() => setMenuOpen(false)}

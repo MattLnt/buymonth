@@ -65,7 +65,7 @@ export default async function AgencePage({ params }) {
 
   return (
     <div style={{ minHeight: '100vh', background: '#EEF1F6' }}>
-      <PublicNav opaque />
+      <PublicNav variant="clair" />
 
       {/* HERO AGENCE, aux couleurs choisies par le promoteur, sous le menu (64 px) */}
       <div style={{ paddingTop: 64 }} />

@@ -55,11 +55,12 @@ export default function ContactPage() {
         }
       `}</style>
 
-      <PublicNav variant="light" />
+      {/* Menu transparent par-dessus le hero sombre (logo et liens blancs), comme sur /biens */}
+      <PublicNav />
 
-      <div style={{ paddingTop: 64 }}>
-        {/* Hero */}
-        <div style={{ background: "linear-gradient(150deg, #16324F 0%, #1D4267 100%)", padding: "72px 24px 60px", textAlign: "center", position: "relative", overflow: "hidden" }}>
+      <div>
+        {/* Hero, sous le menu */}
+        <div style={{ background: "linear-gradient(150deg, #16324F 0%, #1D4267 100%)", padding: "136px 24px 60px", textAlign: "center", position: "relative", overflow: "hidden" }}>
           <div style={{ position: "absolute", top: "-30%", right: "-5%", width: 420, height: 420, borderRadius: "50%", background: "radial-gradient(circle, rgba(124,184,168,0.16) 0%, transparent 65%)", pointerEvents: "none" }} />
           <p style={{ fontSize: 11, fontWeight: 700, color: "#7CB8A8", letterSpacing: "0.1em", margin: "0 0 14px", position: "relative" }}>CONTACT</p>
           <h1 style={{ fontSize: 42, fontWeight: 700, color: "#fff", margin: "0 0 14px", letterSpacing: "-0.025em", position: "relative" }}>{t("Parlons-en.", "Laten we praten.")}</h1>
