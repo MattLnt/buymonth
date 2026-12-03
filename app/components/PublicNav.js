@@ -6,7 +6,9 @@ import { useSession, signOut } from "next-auth/react";
 import { useLang } from "@/app/components/i18n/LangProvider";
 import LangSwitcher from "@/app/components/i18n/LangSwitcher";
 
-export default function PublicNav({ variant = "dark" }) {
+// `opaque` : fond navy plein dès le haut de page (page promoteur, dont le haut de page
+// prend les couleurs choisies par le promoteur et ne doit pas passer sous le menu).
+export default function PublicNav({ variant = "dark", opaque = false }) {
   const { status } = useSession();
   const { t } = useLang();
   const isLoggedIn = status === "authenticated";
@@ -51,7 +53,7 @@ export default function PublicNav({ variant = "dark" }) {
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 200,
         padding: "0 32px", height: 64,
         display: "flex", alignItems: "center", justifyContent: "space-between",
-        background: menuOpen ? "#193B5E" : scrolled ? "rgba(25,59,94,0.95)" : "rgba(25,59,94,0)",
+        background: menuOpen ? "#193B5E" : (scrolled || opaque) ? "rgba(25,59,94,0.95)" : "rgba(25,59,94,0)",
         backdropFilter: scrolled && !menuOpen ? "blur(20px) saturate(180%)" : "none",
         WebkitBackdropFilter: scrolled && !menuOpen ? "blur(20px) saturate(180%)" : "none",
         borderBottom: menuOpen ? "1px solid rgba(255,255,255,0.07)" : `1px solid ${scrolled ? "rgba(255,255,255,0.08)" : "transparent"}`,
@@ -59,9 +61,8 @@ export default function PublicNav({ variant = "dark" }) {
       }}>
         <Link href="/biens" onClick={() => setMenuOpen(false)}
           style={{ display: "flex", alignItems: "center", textDecoration: "none", zIndex: 201 }}>
-          <span style={{ display: "inline-flex", background: "#fff", borderRadius: 9, padding: "6px 10px" }}>
-            <LogoBuyMonth height={34} />
-          </span>
+          {/* Même logo que le pied de page : version blanche sur fond navy, couleurs sur fond clair */}
+          <LogoBuyMonth height={42} blanc={!lightMode} />
         </Link>
 
         <div className="desktop-links" style={{ display: "flex", gap: 28, alignItems: "center" }}>

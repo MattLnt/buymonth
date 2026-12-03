@@ -33,6 +33,7 @@ export function clientNav(lang = "fr") {
       section: t("Mon compte", "Mijn account"),
       items: [
         { href: "/dashboard/client/abonnement", label: t("Abonnement", "Abonnement"), short: t("Abo", "Abo"), icon: "card" },
+        { href: "/dashboard/client/ma-page", label: t("Ma page", "Mijn pagina"), short: t("Ma page", "Pagina"), icon: "eye" },
         { href: "/dashboard/client/profil", label: t("Profil", "Profiel"), short: t("Profil", "Profiel"), icon: "settings" },
       ],
     },

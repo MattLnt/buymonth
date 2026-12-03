@@ -70,6 +70,9 @@ model Client {
   // sans carte ni abonnement Stripe. Donne l'acces complet et la diffusion publique
   // des biens tant que l'admin laisse l'interrupteur actif.
   facturationManuelle Boolean   @default(false)
+  // Couleurs de la page publique du promoteur (/agences/[slug]), choisies dans
+  // son espace : { mode: 'uni' | 'degrade', fond1, fond2, texte, accent }. Null = couleurs BuyMonth.
+  pageTheme          Json?
   biens              Bien[]
   routages           RoutageLead[]
   createdAt          DateTime   @default(now())

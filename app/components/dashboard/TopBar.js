@@ -17,6 +17,7 @@ const clientTitles = (t) => [
   { match: '/dashboard/client/leads', title: t('Mes leads', 'Mijn leads') },
   { match: '/dashboard/client/abonnement', title: t('Mon abonnement', 'Mijn abonnement') },
   { match: '/dashboard/client/profil', title: t('Mon profil', 'Mijn profiel') },
+  { match: '/dashboard/client/ma-page', title: t('Ma page', 'Mijn pagina') },
   { match: '/dashboard/client', title: t('Tableau de bord', 'Dashboard') },
 ]
 
