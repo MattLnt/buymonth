@@ -71,6 +71,12 @@ function RegimeSelect({ value, onChange }) {
   )
 }
 
+// Petits drapeaux en SVG (les emojis drapeaux ne s'affichent pas sous Windows)
+const DRAPEAUX = {
+  fr: <svg width="18" height="12" viewBox="0 0 3 2" style={{ borderRadius: 2, flexShrink: 0, boxShadow: '0 0 0 1px rgba(0,0,0,0.08)' }}><rect width="1" height="2" fill="#0055A4" /><rect x="1" width="1" height="2" fill="#fff" /><rect x="2" width="1" height="2" fill="#EF4135" /></svg>,
+  nl: <svg width="18" height="12" viewBox="0 0 3 2" style={{ borderRadius: 2, flexShrink: 0, boxShadow: '0 0 0 1px rgba(0,0,0,0.08)' }}><rect width="3" height="2" fill="#21468B" /><rect width="3" height="1.333" fill="#fff" /><rect width="3" height="0.667" fill="#AE1C28" /></svg>,
+}
+
 // Valeur spéciale du select pour déclencher la saisie d'un nouveau projet
 const NOUVEAU = '__nouveau__'
 
@@ -325,6 +331,7 @@ export function BienForm({ initial = null, mode = 'create', projets = [], cfg = 
                       display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', borderRadius: 9, cursor: 'pointer', fontSize: 13, fontWeight: 600,
                       border: `1.5px solid ${actif ? '#193B5E' : '#E8EDF2'}`, background: actif ? '#193B5E' : '#FAFDFD', color: actif ? '#fff' : '#5A6B7D',
                     }}>
+                      {DRAPEAUX[o.v]}
                       {o.l}
                       <span style={{ width: 7, height: 7, borderRadius: '50%', background: o.rempli ? '#7CB8A8' : (actif ? 'rgba(255,255,255,0.35)' : '#D5DCE5') }} />
                     </button>
