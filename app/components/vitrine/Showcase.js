@@ -60,7 +60,7 @@ export default function Showcase() {
               </div>
               <span className="vm">
                 <small>{t("À partir de", "Vanaf")}</small>
-                <b>1.282 {t("€/mois*", "€/maand*")}</b>
+                <b>1.253 {t("€/mois*", "€/maand*")}</b>
               </span>
             </div>
             <div className="vrow">
@@ -71,7 +71,7 @@ export default function Showcase() {
               </div>
               <span className="vm">
                 <small>{t("À partir de", "Vanaf")}</small>
-                <b>1.643 {t("€/mois*", "€/maand*")}</b>
+                <b>1.607 {t("€/mois*", "€/maand*")}</b>
               </span>
             </div>
             <div className="vrow">
@@ -82,13 +82,13 @@ export default function Showcase() {
               </div>
               <span className="vm">
                 <small>{t("À partir de", "Vanaf")}</small>
-                <b>1.977 {t("€/mois*", "€/maand*")}</b>
+                <b>1.934 {t("€/mois*", "€/maand*")}</b>
               </span>
             </div>
             <p className="vnote">
               {t(
-                "* Attention, emprunter de l'argent coûte aussi de l'argent. Estimations indicatives, hors droits d'enregistrement et frais de notaire. Exemple représentatif : bien de 302.500 € TVA 21 % comprise, apport de 10 %, durée de 30 ans, taux débiteur de 3,95 %, TAEG de 4,25 %, mensualité de 1.282 €. Sous réserve d'acceptation du dossier. Hypothèses fournies par BuyMonth Finance, nom commercial de JG Management SRL, intermédiaire de crédit.",
-                "* Let op, geld lenen kost ook geld. Indicatieve ramingen, exclusief registratierechten en notariskosten. Representatief voorbeeld: pand van 302.500 € incl. 21 % btw, eigen inbreng van 10 %, looptijd van 30 jaar, debetrentevoet van 3,95 %, JKP van 4,25 %, maandbedrag van 1.282 €. Onder voorbehoud van aanvaarding van het dossier. Hypotheses aangeleverd door BuyMonth Finance, handelsnaam van JG Management SRL, kredietbemiddelaar."
+                "* Attention, emprunter de l'argent coûte aussi de l'argent. Estimations indicatives, hors droits d'enregistrement et frais de notaire. Exemple représentatif : bien de 302.500 € TVA 21 % comprise, apport de 12 %, durée de 30 ans, taux débiteur de 3,95 %, TAEG de 4,25 %, mensualité de 1.253 €. Sous réserve d'acceptation du dossier. Hypothèses fournies par BuyMonth Finance, nom commercial de JG Management SRL, intermédiaire de crédit.",
+                "* Let op, geld lenen kost ook geld. Indicatieve ramingen, exclusief registratierechten en notariskosten. Representatief voorbeeld: pand van 302.500 € incl. 21 % btw, eigen inbreng van 12 %, looptijd van 30 jaar, debetrentevoet van 3,95 %, JKP van 4,25 %, maandbedrag van 1.253 €. Onder voorbehoud van aanvaarding van het dossier. Hypotheses aangeleverd door BuyMonth Finance, handelsnaam van JG Management SRL, kredietbemiddelaar."
               )}
             </p>
           </div>
