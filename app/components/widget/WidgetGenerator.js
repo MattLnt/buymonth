@@ -104,11 +104,13 @@ export function WidgetGenerator({ biens, plan, cfg: cfgProp }) {
   // Lien du simulateur pour ce bien (bouton « Simuler ma mensualité »)
   const simulateurUrl = withLang(bienId ? `${BASE_URL}/biens/${bienId}#simuler` : `${BASE_URL}/biens`, widgetLang)
 
+  // Code recommandé : une ligne, le widget se place là où elle est collée et règle sa hauteur seul (public/widget.js)
+  const attr = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+  const scriptCode = `<script src="${BASE_URL}/widget.js" ${[...params.entries()].map(([k, v]) => `data-${k}="${attr(v)}"`).join(' ')} async></script>`
+  // Secours, pour les sites qui refusent les scripts : iframe seule, hauteur fixe
   const iframeCode = format === 'bandeau'
-    // Le petit script ajuste la hauteur de l'iframe à son contenu (sans lui : 200 px fixes)
-    ? `<iframe src="${embedUrl}" title="${tw('Mensualité BuyMonth', 'Maandbedrag BuyMonth')}" loading="lazy" referrerpolicy="no-referrer" style="border:0;width:100%;max-width:560px;height:200px;"></iframe>
-<script>window.addEventListener('message',function(e){if(e.origin!=='${BASE_URL}'||!e.data||e.data.type!=='buymonth-hauteur')return;document.querySelectorAll('iframe').forEach(function(f){if(f.contentWindow===e.source)f.style.height=e.data.hauteur+'px'})});</script>`
-    : `<iframe src="${embedUrl}" title="${tw('Mensualité BuyMonth', 'Maandbedrag BuyMonth')}" loading="lazy" referrerpolicy="no-referrer" style="border:0;width:344px;height:312px;"></iframe>`
+    ? `<iframe src="${embedUrl}" title="${tw('Mensualité BuyMonth', 'Maandbedrag BuyMonth')}" loading="lazy" referrerpolicy="no-referrer" style="border:0;width:100%;height:230px;"></iframe>`
+    : `<iframe src="${embedUrl}" title="${tw('Mensualité BuyMonth', 'Maandbedrag BuyMonth')}" loading="lazy" referrerpolicy="no-referrer" style="border:0;width:344px;max-width:100%;height:312px;"></iframe>`
   const htmlCode = `<a href="${bien?.urlClient || '#'}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">\n  <img src="${BASE_URL}/api/widget/image?${params.toString()}" alt="${tw(`Propriétaire dès ${mensualite} €/mois`, `Eigenaar vanaf ${mensualite} €/maand`)}" style="width:320px;height:auto" />\n</a>`
 
   function copy(text, key) {
@@ -295,14 +297,22 @@ export function WidgetGenerator({ biens, plan, cfg: cfgProp }) {
 
         {/* Code d'intégration — toujours disponible (widget gratuit/inclus) */}
         <FormSection icon={ic.code} title={t("Code d'intégration", 'Integratiecode')} subtitle={t('Copiez le code sur le site du bien', 'Kopieer de code naar de website van het pand')}>
-          <label style={labelStyle}>{t('Option A — iframe (recommandée)', 'Optie A — iframe (aanbevolen)')}</label>
+          <label style={labelStyle}>{t('Option A — une ligne à coller (recommandée)', 'Optie A — één regel om te plakken (aanbevolen)')}</label>
+          <div style={{ position: 'relative', marginBottom: 6 }}>
+            <pre style={preBox}>{scriptCode}</pre>
+            <button type="button" onClick={() => copy(scriptCode, 'script')} style={copyBtn}>{copied === 'script' ? t('Copié ✓', 'Gekopieerd ✓') : t('Copier', 'Kopiëren')}</button>
+          </div>
+          <p style={{ fontSize: 12, color: '#8A92A6', margin: '0 0 18px', lineHeight: 1.5 }}>
+            {t("Le widget s'affiche à l'endroit où la ligne est collée et prend tout seul la bonne hauteur, sur ordinateur comme sur mobile.", 'De widget verschijnt waar de regel geplakt wordt en neemt vanzelf de juiste hoogte aan, op computer en op mobiel.')}
+          </p>
+          <label style={labelStyle}>{t("Option B — iframe (si votre site n'accepte pas les scripts)", 'Optie B — iframe (als uw website geen scripts toelaat)')}</label>
           <div style={{ position: 'relative', marginBottom: 18 }}>
             <pre style={preBox}>{iframeCode}</pre>
             <button type="button" onClick={() => copy(iframeCode, 'iframe')} style={copyBtn}>{copied === 'iframe' ? t('Copié ✓', 'Gekopieerd ✓') : t('Copier', 'Kopiëren')}</button>
           </div>
           {format === 'badge' && (
             <>
-              <label style={labelStyle}>{t('Option B — image (HTML)', 'Optie B — afbeelding (HTML)')}</label>
+              <label style={labelStyle}>{t('Option C — image (HTML)', 'Optie C — afbeelding (HTML)')}</label>
               <div style={{ position: 'relative' }}>
                 <pre style={preBox}>{htmlCode}</pre>
                 <button type="button" onClick={() => copy(htmlCode, 'html')} style={copyBtn}>{copied === 'html' ? t('Copié ✓', 'Gekopieerd ✓') : t('Copier', 'Kopiëren')}</button>

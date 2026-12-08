@@ -1,21 +1,35 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
-// Envoie la hauteur réelle du widget à la page qui l'affiche, pour que l'iframe prenne
-// exactement la bonne hauteur (le bandeau change de hauteur selon la largeur disponible).
-// La page du promoteur l'applique grâce au petit script livré avec le code d'intégration.
-export function AjusteHauteur() {
+// Entoure le widget et annonce sa hauteur réelle à la page qui l'affiche (public/widget.js,
+// ou l'ancien code iframe + script), pour que l'iframe prenne exactement la bonne hauteur.
+// On mesure le bloc du widget, pas la page : la hauteur ne dépend jamais de celle de l'iframe,
+// donc aucun risque de boucle où le widget grandirait sans fin.
+export function AjusteHauteur({ children }) {
+  const ref = useRef(null)
+
   useEffect(() => {
-    if (window.parent === window) return
-    const envoyer = () => {
-      const hauteur = Math.ceil(document.documentElement.getBoundingClientRect().height)
+    if (window.parent === window || !ref.current) return
+    let derniere = 0
+    const envoyer = (force) => {
+      const el = ref.current
+      if (!el) return
+      const hauteur = Math.ceil(el.getBoundingClientRect().height)
+      if (!force && hauteur === derniere) return
+      derniere = hauteur
       window.parent.postMessage({ type: 'buymonth-hauteur', hauteur }, '*')
     }
-    envoyer()
-    const ro = new ResizeObserver(envoyer)
-    ro.observe(document.body)
-    return () => ro.disconnect()
+    envoyer(true)
+    const ro = new ResizeObserver(() => envoyer(false))
+    ro.observe(ref.current)
+    // La page parente peut redemander la hauteur (fin de chargement de l'iframe)
+    const surMessage = (e) => { if (e.source === window.parent && e.data?.type === 'buymonth-ping') envoyer(true) }
+    window.addEventListener('message', surMessage)
+    // Polices et logo chargés après coup
+    window.addEventListener('load', () => envoyer(false))
+    return () => { ro.disconnect(); window.removeEventListener('message', surMessage) }
   }, [])
-  return null
+
+  return <div ref={ref} style={{ display: 'flow-root' }}>{children}</div>
 }

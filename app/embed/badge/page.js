@@ -62,18 +62,20 @@ export default async function EmbedBadgePage({ searchParams }) {
 
   // Bandeau : toute la largeur de l'iframe, sans marge, le bouton « Simulation » fait office de lien
   if (format === 'bandeau') {
-    return <div style={{ margin: 0, padding: 0, background: 'transparent' }}><AjusteHauteur />{content}</div>
+    return <AjusteHauteur>{content}</AjusteHauteur>
   }
 
   return (
-    <div style={{ margin: 0, padding: 12, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', background: 'transparent' }}>
-      {urlClient ? (
-        <a href={urlClient} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'block' }}>
-          {content}
-        </a>
-      ) : (
-        content
-      )}
-    </div>
+    <AjusteHauteur>
+      <div style={{ margin: 0, padding: 12, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', background: 'transparent' }}>
+        {urlClient ? (
+          <a href={urlClient} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', display: 'block', maxWidth: '100%' }}>
+            {content}
+          </a>
+        ) : (
+          content
+        )}
+      </div>
+    </AjusteHauteur>
   )
 }

@@ -74,7 +74,7 @@ export function Badge({
   }
 
   return (
-    <div style={{ width, fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', borderRadius: 16, overflow: 'hidden', border: `1px solid ${border}`, background: bg, boxShadow: '0 8px 28px rgba(22,50,79,0.12)' }}>
+    <div style={{ width, maxWidth: '100%', boxSizing: 'border-box', fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', borderRadius: 16, overflow: 'hidden', border: `1px solid ${border}`, background: bg, boxShadow: '0 8px 28px rgba(22,50,79,0.12)' }}>
       {/* Header */}
       <div style={{ background: headerBg, padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 56 }}>
         {premium && logoUrl ? (
