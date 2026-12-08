@@ -1,14 +1,15 @@
-import { fondTheme, rgba } from '@/lib/themeAgence'
+import { fondTheme, rgba, stylePolice } from '@/lib/themeAgence'
 
 // Haut de la page publique d'un promoteur, aux couleurs qu'il a choisies.
 // Utilisé par /agences/[slug] et par l'aperçu de « Ma page » dans son espace.
-// `t` : fonction de traduction (serveur ou client), `apercu` : rendu dans le dashboard.
-export function AgenceHero({ client, nbBiens, theme, t, apercu = false }) {
+// `t` : fonction de traduction (serveur ou client), `apercu` : rendu dans le dashboard,
+// `famille` : police choisie par le promoteur (font-family CSS), null = polices BuyMonth.
+export function AgenceHero({ client, nbBiens, theme, t, apercu = false, famille = null }) {
   const WRAP = { maxWidth: 1240, margin: '0 auto', padding: '0 24px' }
   const secondaire = rgba(theme.texte, 0.75)
 
   return (
-    <div style={{ position: 'relative', padding: '40px 0', overflow: 'hidden', background: fondTheme(theme), borderRadius: apercu ? 14 : 0 }}>
+    <div style={{ position: 'relative', padding: '40px 0', overflow: 'hidden', background: fondTheme(theme), borderRadius: apercu ? 14 : 0, ...stylePolice(famille) }}>
       <div style={{ position: 'absolute', top: '-25%', right: '-5%', width: 520, height: 520, borderRadius: '50%', background: `radial-gradient(circle, ${rgba(theme.accent, 0.18)} 0%, transparent 65%)`, pointerEvents: 'none' }} />
 
       <div style={{ ...WRAP, position: 'relative' }}>

@@ -8,7 +8,8 @@ import { getConfigMensualite } from '@/lib/settings'
 import { getT } from '@/lib/i18n/server'
 import { bienEnLangue } from '@/lib/bienLangue'
 import { AgenceHero } from '@/app/components/public/AgenceHero'
-import { normaliserTheme } from '@/lib/themeAgence'
+import { normaliserTheme, stylePolice } from '@/lib/themeAgence'
+import { famillePolice } from '@/app/components/public/policesAgence'
 
 export const dynamic = 'force-dynamic'
 
@@ -62,6 +63,8 @@ export default async function AgencePage({ params }) {
 
   const WRAP = { maxWidth: 1240, margin: '0 auto', padding: '0 24px' }
   const nbBiens = client.biens.length
+  const theme = normaliserTheme(client.pageTheme)
+  const famille = famillePolice(theme.police)
 
   return (
     <div style={{ minHeight: '100vh', background: '#EEF1F6' }}>
@@ -69,10 +72,10 @@ export default async function AgencePage({ params }) {
 
       {/* HERO AGENCE, aux couleurs choisies par le promoteur, sous le menu (64 px) */}
       <div style={{ paddingTop: 64 }} />
-      <AgenceHero client={client} nbBiens={nbBiens} theme={normaliserTheme(client.pageTheme)} t={t} />
+      <AgenceHero client={client} nbBiens={nbBiens} theme={theme} t={t} famille={famille} />
 
-      {/* BIENS DE L'AGENCE */}
-      <div style={{ ...WRAP, padding: '32px 24px 64px' }}>
+      {/* BIENS DE L'AGENCE (dans la police choisie par le promoteur, s'il en a choisi une) */}
+      <div style={{ ...WRAP, padding: '32px 24px 64px', ...stylePolice(famille) }}>
         {nbBiens === 0 ? (
           <div style={{ background: '#fff', border: '1px dashed #D8DFE9', borderRadius: 16, padding: '64px 24px', textAlign: 'center' }}>
             <h2 style={{ fontSize: 17, fontWeight: 700, color: '#193B5E', margin: '0 0 6px' }}>{t('Aucun bien disponible pour le moment', 'Momenteel geen panden beschikbaar')}</h2>

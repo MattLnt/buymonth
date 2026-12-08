@@ -47,6 +47,7 @@ const labelStyle = { display: 'block', fontSize: 11, fontWeight: 700, color: '#5
 
 export function ColorPicker({ label, value, onChange }) {
   const [open, setOpen] = useState(false)
+  const [versLeHaut, setVersLeHaut] = useState(false)
   const [hsv, setHsv] = useState(() => {
     const { r, g, b } = hexToRgb(value || '#000000')
     return rgbToHsv(r, g, b)
@@ -128,7 +129,16 @@ export function ColorPicker({ label, value, onChange }) {
       {/* Champ déclencheur : pastille + hex */}
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          // En bas de l'écran, le panneau (~270 px) s'ouvre vers le haut : sinon il dépasse
+          // de la page, l'allonge et laisse une bande vide sous le contenu.
+          if (!open && wrapRef.current) {
+            const r = wrapRef.current.getBoundingClientRect()
+            const dessous = window.innerHeight - r.bottom
+            setVersLeHaut(dessous < 290 && r.top > dessous)
+          }
+          setOpen((o) => !o)
+        }}
         style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', border: '1.5px solid #E8EDF2', borderRadius: 10, padding: '6px 10px', background: '#fff', cursor: 'pointer' }}
       >
         <span style={{ width: 30, height: 30, borderRadius: 6, background: value, border: '1px solid rgba(0,0,0,0.1)', flexShrink: 0 }} />
@@ -137,7 +147,7 @@ export function ColorPicker({ label, value, onChange }) {
 
       {/* Panneau du picker */}
       {open && (
-        <div style={{ position: 'absolute', top: 'calc(100% + 6px)', left: 0, zIndex: 60, width: 240, background: '#fff', border: '1px solid #EEF2F7', borderRadius: 12, boxShadow: '0 16px 40px rgba(25,59,94,0.18)', padding: 14 }}>
+        <div style={{ position: 'absolute', ...(versLeHaut ? { bottom: 'calc(100% + 6px)' } : { top: 'calc(100% + 6px)' }), left: 0, zIndex: 60, width: 240, background: '#fff', border: '1px solid #EEF2F7', borderRadius: 12, boxShadow: '0 16px 40px rgba(25,59,94,0.18)', padding: 14 }}>
           {/* Zone saturation / luminosité */}
           <div
             ref={svRef}

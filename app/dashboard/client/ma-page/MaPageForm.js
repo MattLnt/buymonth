@@ -11,7 +11,7 @@ import { useLang } from '@/app/components/i18n/LangProvider'
 const card = { background: '#fff', border: '1px solid #EEF2F7', borderRadius: 16, padding: 24, marginBottom: 22 }
 const labelStyle = { display: 'block', fontSize: 11, fontWeight: 700, color: '#5A6B7D', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }
 
-export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial }) {
+export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial, polices = [] }) {
   const { t } = useLang()
   const [theme, setTheme] = useState(themeInitial)
   const [saving, setSaving] = useState(false)
@@ -21,6 +21,7 @@ export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial }) {
 
   const set = (k) => (v) => setTheme((th) => ({ ...th, [k]: v }))
   const url = slug ? `/agences/${slug}` : null
+  const famille = polices.find((p) => p.id === theme.police)?.famille || null
 
   async function enregistrer(reinitialiser = false) {
     setSaving(true); setMsg('')
@@ -34,7 +35,7 @@ export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial }) {
       if (!res.ok) { setMsgOk(false); setMsg(data.error || t('Erreur.', 'Fout.')); setSaving(false); return }
       setTheme(data.theme)
       setMsgOk(true)
-      setMsg(reinitialiser ? t('Couleurs BuyMonth rétablies ✓', 'BuyMonth-kleuren hersteld ✓') : t('Couleurs enregistrées ✓', 'Kleuren opgeslagen ✓'))
+      setMsg(reinitialiser ? t('Style BuyMonth rétabli ✓', 'BuyMonth-stijl hersteld ✓') : t('Enregistré ✓', 'Opgeslagen ✓'))
     } catch {
       setMsgOk(false); setMsg(t('Erreur réseau.', 'Netwerkfout.'))
     }
@@ -68,7 +69,7 @@ export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial }) {
       {/* Aperçu en direct */}
       <div style={card}>
         <label style={labelStyle}>{t('Aperçu', 'Voorbeeld')}</label>
-        <AgenceHero client={client} nbBiens={nbBiens} theme={theme} t={t} apercu />
+        <AgenceHero client={client} nbBiens={nbBiens} theme={theme} t={t} apercu famille={famille} />
       </div>
 
       {/* Réglages */}
@@ -76,7 +77,7 @@ export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial }) {
         <label style={labelStyle}>{t('Ambiances proposées', 'Voorgestelde stijlen')}</label>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 10, marginBottom: 26 }}>
           {THEMES_PROPOSES.map((p) => (
-            <button key={p.nom} type="button" onClick={() => setTheme({ mode: p.mode, fond1: p.fond1, fond2: p.fond2, texte: p.texte, accent: p.accent })}
+            <button key={p.nom} type="button" onClick={() => setTheme((th) => ({ ...th, mode: p.mode, fond1: p.fond1, fond2: p.fond2, texte: p.texte, accent: p.accent }))}
               style={{ border: '1.5px solid #E8EDF2', borderRadius: 10, padding: 0, overflow: 'hidden', cursor: 'pointer', background: '#fff', textAlign: 'left' }}>
               <div style={{ height: 44, background: fondTheme(p), display: 'flex', alignItems: 'center', padding: '0 10px', gap: 6 }}>
                 <span style={{ width: 8, height: 8, borderRadius: '50%', background: p.accent }} />
@@ -105,12 +106,32 @@ export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial }) {
           <ColorPicker label={t('Étiquette « Partenaire BuyMonth »', 'Label « BuyMonth-partner »')} value={theme.accent} onChange={set('accent')} />
         </div>
 
+        <label style={labelStyle}>{t('Police', 'Lettertype')}</label>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10, marginBottom: 8 }}>
+          {[{ id: null, nom: t('BuyMonth (par défaut)', 'BuyMonth (standaard)'), famille: null }, ...polices].map((p) => {
+            const actif = (theme.police || null) === p.id
+            return (
+              <button key={p.id || 'buymonth'} type="button" onClick={() => set('police')(p.id)}
+                style={{ border: `1.5px solid ${actif ? '#193B5E' : '#E8EDF2'}`, borderRadius: 10, padding: '10px 12px', cursor: 'pointer', background: actif ? '#F3F7FB' : '#fff', textAlign: 'left' }}>
+                <div style={{ fontSize: 20, fontWeight: 700, color: '#193B5E', lineHeight: 1.2, fontFamily: p.famille || undefined }}>Aa</div>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: '#5A6B7D', marginTop: 4, fontFamily: p.famille || undefined }}>{p.nom}</div>
+              </button>
+            )
+          })}
+        </div>
+        {theme.police === 'aptos' && (
+          <div style={{ fontSize: 12.5, color: '#8A6D1B', marginBottom: 8 }}>
+            {t("Aptos est une police Microsoft : elle s'affiche chez les visiteurs qui l'ont sur leur ordinateur (Office récent). Les autres voient une police très proche.", 'Aptos is een lettertype van Microsoft: het verschijnt bij bezoekers die het op hun computer hebben (recente Office). Anderen zien een sterk gelijkend lettertype.')}
+          </div>
+        )}
+        <div style={{ marginBottom: 24 }} />
+
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           <button type="button" onClick={() => enregistrer(false)} disabled={saving} style={{ padding: '12px 24px', borderRadius: 10, background: '#7CB8A8', color: '#0F2A22', border: 'none', fontSize: 14, fontWeight: 700, cursor: saving ? 'wait' : 'pointer' }}>
-            {saving ? t('Enregistrement...', 'Opslaan...') : t('Enregistrer les couleurs', 'Kleuren opslaan')}
+            {saving ? t('Enregistrement...', 'Opslaan...') : t('Enregistrer', 'Opslaan')}
           </button>
           <button type="button" onClick={() => setConfirmReset(true)} disabled={saving} style={{ padding: '12px 18px', borderRadius: 10, background: 'transparent', color: '#5A6B7D', border: '1.5px solid #E8EDF2', fontSize: 13.5, fontWeight: 600, cursor: saving ? 'wait' : 'pointer' }}>
-            {t('Revenir aux couleurs BuyMonth', 'Terug naar BuyMonth-kleuren')}
+            {t('Revenir au style BuyMonth', 'Terug naar de BuyMonth-stijl')}
           </button>
           {msg && <span style={{ fontSize: 13.5, fontWeight: 600, color: msgOk ? '#249E7C' : '#E5484D' }}>{msg}</span>}
         </div>
@@ -122,9 +143,9 @@ export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial }) {
         onConfirm={async () => { await enregistrer(true); setConfirmReset(false) }}
         loading={saving}
         danger={false}
-        title={t('Revenir aux couleurs BuyMonth ?', 'Terug naar de BuyMonth-kleuren?')}
-        message={t('Vos couleurs personnalisées seront remplacées par celles de BuyMonth sur votre page.', 'Uw eigen kleuren worden op uw pagina vervangen door die van BuyMonth.')}
-        confirmLabel={t('Revenir aux couleurs BuyMonth', 'Terug naar BuyMonth-kleuren')}
+        title={t('Revenir au style BuyMonth ?', 'Terug naar de BuyMonth-stijl?')}
+        message={t('Vos couleurs et votre police seront remplacées par celles de BuyMonth sur votre page.', 'Uw eigen kleuren en lettertype worden op uw pagina vervangen door die van BuyMonth.')}
+        confirmLabel={t('Revenir au style BuyMonth', 'Terug naar de BuyMonth-stijl')}
       />
     </div>
   )
