@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/prisma'
 import { getConfigMensualite, calculMensualiteServeur } from '@/lib/settings'
 import { Badge } from '@/app/components/widget/Badge'
-import { normLang } from '@/lib/i18n/config'
+import { normLang, withLang } from '@/lib/i18n/config'
+import { AjusteHauteur } from '../AjusteHauteur'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,6 +13,7 @@ export default async function EmbedBadgePage({ searchParams }) {
   // Langue du badge : uniquement ?lang= dans l'URL de l'iframe (site du promoteur), FR sinon
   const lang = normLang(Array.isArray(sp.lang) ? sp.lang[0] : sp.lang)
   const theme = sp.theme === 'dark' ? 'dark' : 'light'
+  const format = sp.format === 'bandeau' ? 'bandeau' : 'badge'
   const couleurPrimaire = sp.primaire ? `#${sp.primaire.replace('#', '')}` : '#16324F'
   const couleurAccent = sp.accent ? `#${sp.accent.replace('#', '')}` : '#7CB8A8'
   const couleurFond = sp.fond ? `#${sp.fond.replace('#', '')}` : null
@@ -50,8 +52,15 @@ export default async function EmbedBadgePage({ searchParams }) {
       logoUrl={logoUrl}
       width={320}
       lang={lang}
+      format={format}
+      lienSimulation={bienId ? withLang(`/biens/${bienId}#simuler`, lang) : null}
     />
   )
+
+  // Bandeau : toute la largeur de l'iframe, sans marge, le bouton « Simulation » fait office de lien
+  if (format === 'bandeau') {
+    return <div style={{ margin: 0, padding: 0, background: 'transparent' }}><AjusteHauteur />{content}</div>
+  }
 
   return (
     <div style={{ margin: 0, padding: 12, display: 'flex', justifyContent: 'center', alignItems: 'flex-start', background: 'transparent' }}>

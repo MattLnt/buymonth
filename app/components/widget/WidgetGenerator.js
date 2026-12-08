@@ -59,6 +59,7 @@ export function WidgetGenerator({ biens, plan, cfg: cfgProp }) {
   const isPremiumPlan = plan === 'PRO_PLUS' || plan === 'PREMIUM'
   const [bienId, setBienId] = useState(biens[0]?.id || '')
   const [style, setStyle] = useState('light')
+  const [format, setFormat] = useState('badge') // 'badge' ou 'bandeau'
   const [premium, setPremium] = useState(false)
   const [couleurMode, setCouleurMode] = useState('buymonth')
   const [primaire, setPrimaire] = useState('#16324F')
@@ -87,6 +88,7 @@ export function WidgetGenerator({ biens, plan, cfg: cfgProp }) {
   if (bienId) params.set('bien', bienId)
   if (premium) params.set('premium', '1')
   if (style === 'dark') params.set('theme', 'dark')
+  if (format === 'bandeau') params.set('format', 'bandeau')
   if (perso) {
     params.set('primaire', primaire.replace('#', ''))
     params.set('accent', accent.replace('#', ''))
@@ -102,7 +104,11 @@ export function WidgetGenerator({ biens, plan, cfg: cfgProp }) {
   // Lien du simulateur pour ce bien (bouton « Simuler ma mensualité »)
   const simulateurUrl = withLang(bienId ? `${BASE_URL}/biens/${bienId}#simuler` : `${BASE_URL}/biens`, widgetLang)
 
-  const iframeCode = `<iframe src="${embedUrl}" title="${tw('Mensualité BuyMonth', 'Maandbedrag BuyMonth')}" loading="lazy" referrerpolicy="no-referrer" style="border:0;width:344px;height:312px;"></iframe>`
+  const iframeCode = format === 'bandeau'
+    // Le petit script ajuste la hauteur de l'iframe à son contenu (sans lui : 200 px fixes)
+    ? `<iframe src="${embedUrl}" title="${tw('Mensualité BuyMonth', 'Maandbedrag BuyMonth')}" loading="lazy" referrerpolicy="no-referrer" style="border:0;width:100%;max-width:560px;height:200px;"></iframe>
+<script>window.addEventListener('message',function(e){if(e.origin!=='${BASE_URL}'||!e.data||e.data.type!=='buymonth-hauteur')return;document.querySelectorAll('iframe').forEach(function(f){if(f.contentWindow===e.source)f.style.height=e.data.hauteur+'px'})});</script>`
+    : `<iframe src="${embedUrl}" title="${tw('Mensualité BuyMonth', 'Maandbedrag BuyMonth')}" loading="lazy" referrerpolicy="no-referrer" style="border:0;width:344px;height:312px;"></iframe>`
   const htmlCode = `<a href="${bien?.urlClient || '#'}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">\n  <img src="${BASE_URL}/api/widget/image?${params.toString()}" alt="${tw(`Propriétaire dès ${mensualite} €/mois`, `Eigenaar vanaf ${mensualite} €/maand`)}" style="width:320px;height:auto" />\n</a>`
 
   function copy(text, key) {
@@ -206,6 +212,17 @@ export function WidgetGenerator({ biens, plan, cfg: cfgProp }) {
             <button type="button" onClick={() => setWidgetLang('nl')} style={toggleBtn(widgetLang === 'nl')}>Nederlands</button>
           </div>
 
+          <label style={labelStyle}>{t('Forme', 'Vorm')}</label>
+          <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
+            <button type="button" onClick={() => setFormat('badge')} style={toggleBtn(format === 'badge')}>{t('Badge', 'Badge')}</button>
+            <button type="button" onClick={() => setFormat('bandeau')} style={toggleBtn(format === 'bandeau')}>{t('Bandeau', 'Banner')}</button>
+          </div>
+          {format === 'bandeau' && (
+            <p style={{ fontSize: 12, color: '#8A92A6', margin: '-8px 0 20px', lineHeight: 1.5 }}>
+              {t("Se glisse dans la fiche du bien sur votre site, sur toute la largeur, avec un bouton « Simulation ».", 'Past in de fiche van het pand op uw website, over de volle breedte, met een knop « Simulatie ».')}
+            </p>
+          )}
+
           <label style={labelStyle}>{t('Style', 'Stijl')}</label>
           <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
             <button type="button" onClick={() => setStyle('light')} style={toggleBtn(style === 'light')}>{t('Clair', 'Licht')}</button>
@@ -281,18 +298,22 @@ export function WidgetGenerator({ biens, plan, cfg: cfgProp }) {
             <pre style={preBox}>{iframeCode}</pre>
             <button type="button" onClick={() => copy(iframeCode, 'iframe')} style={copyBtn}>{copied === 'iframe' ? t('Copié ✓', 'Gekopieerd ✓') : t('Copier', 'Kopiëren')}</button>
           </div>
-          <label style={labelStyle}>{t('Option B — image (HTML)', 'Optie B — afbeelding (HTML)')}</label>
-          <div style={{ position: 'relative' }}>
-            <pre style={preBox}>{htmlCode}</pre>
-            <button type="button" onClick={() => copy(htmlCode, 'html')} style={copyBtn}>{copied === 'html' ? t('Copié ✓', 'Gekopieerd ✓') : t('Copier', 'Kopiëren')}</button>
-          </div>
+          {format === 'badge' && (
+            <>
+              <label style={labelStyle}>{t('Option B — image (HTML)', 'Optie B — afbeelding (HTML)')}</label>
+              <div style={{ position: 'relative' }}>
+                <pre style={preBox}>{htmlCode}</pre>
+                <button type="button" onClick={() => copy(htmlCode, 'html')} style={copyBtn}>{copied === 'html' ? t('Copié ✓', 'Gekopieerd ✓') : t('Copier', 'Kopiëren')}</button>
+              </div>
+            </>
+          )}
         </FormSection>
       </div>
 
       {/* COLONNE PREVIEW */}
       <div style={{ position: 'sticky', top: 24, minWidth: 0 }}>
-        <div style={{ background: checker, border: '1px solid #EEF2F7', borderRadius: 16, padding: 28, display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-          <Badge mensualite={mensualite} premium={premium} theme={style} couleurPrimaire={effPrimaire} couleurAccent={effAccent} couleurFond={effFond} couleurTitre={effTitre} couleurMentions={effMentions} couleurCredit={effCredit} logoUrl={premium ? logoUrl : null} width={280} lang={widgetLang} />
+        <div style={{ background: checker, border: '1px solid #EEF2F7', borderRadius: 16, padding: format === 'bandeau' ? 16 : 28, display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+          <Badge mensualite={mensualite} cfg={cfg} premium={premium} theme={style} couleurPrimaire={effPrimaire} couleurAccent={effAccent} couleurFond={effFond} couleurTitre={effTitre} couleurMentions={effMentions} couleurCredit={effCredit} logoUrl={premium ? logoUrl : null} width={280} lang={widgetLang} format={format} lienSimulation={simulateurUrl} />
         </div>
 
         {/* Bouton « Simuler ma mensualité » → simulateur du bien */}
@@ -301,14 +322,14 @@ export function WidgetGenerator({ biens, plan, cfg: cfgProp }) {
           {t('Simuler ma mensualité', 'Mijn maandbedrag berekenen')}
         </a>
 
-        <div style={{ display: 'flex', gap: 10 }}>
+        {format === 'badge' && <div style={{ display: 'flex', gap: 10 }}>
           <button type="button" onClick={downloadSVG} style={{ flex: 1, padding: '11px', borderRadius: 10, background: '#193B5E', color: '#fff', border: 'none', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
             {t('Télécharger SVG', 'SVG downloaden')}
           </button>
           <button type="button" onClick={downloadPNG} style={{ flex: 1, padding: '11px', borderRadius: 10, background: '#fff', color: '#193B5E', border: '1.5px solid #E8EDF2', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
             {t('Télécharger PNG', 'PNG downloaden')}
           </button>
-        </div>
+        </div>}
       </div>
     </div>
   )

@@ -23,6 +23,8 @@ export function Badge({
   width = 320,
   cfg = null,
   lang: langProp = null,
+  format = 'badge', // 'badge' (bloc avec en-tête) ou 'bandeau' (ligne intégrée dans la fiche du promoteur)
+  lienSimulation = null, // bouton « Simulation » du bandeau
 }) {
   const { lang: langSite } = useLang()
   const lang = langProp === 'nl' || langProp === 'fr' ? langProp : langSite
@@ -37,6 +39,39 @@ export function Badge({
 
   const c = { ...MENSUALITE_CONFIG, ...(cfg || {}) }
   const pct = (v) => new Intl.NumberFormat(locale(lang), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v * 100) + ' %'
+  const exemple = t(
+    `Sur base d'un exemple représentatif (apport ${Math.round(c.apportPct * 100)} %, durée ${Math.round(c.dureeMois / 12)} ans, taux débiteur ${pct(c.tauxAnnuel)}, TAEG ${pct(c.taegAnnuel)}). Sous réserve d'acceptation du dossier.`,
+    `Op basis van een representatief voorbeeld (eigen inbreng ${Math.round(c.apportPct * 100)} %, looptijd ${Math.round(c.dureeMois / 12)} jaar, debetrentevoet ${pct(c.tauxAnnuel)}, JKP ${pct(c.taegAnnuel)}). Onder voorbehoud van aanvaarding van het dossier.`
+  )
+
+  // Bandeau : se glisse dans la fiche du bien sur le site du promoteur (proposition Accès Habitat, 08/12/2026).
+  // Prend toute la largeur disponible ; le bouton passe sous le montant si la place manque.
+  if (format === 'bandeau') {
+    const bandeauBorder = dark ? 'rgba(255,255,255,0.12)' : '#E3E9F0'
+    return (
+      <div style={{ width: '100%', boxSizing: 'border-box', fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', borderRadius: 12, border: `1px solid ${bandeauBorder}`, background: bg, padding: '14px 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: textMain, marginBottom: 4 }}>{t('Propriétaire de ce bien dès', 'Eigenaar van dit pand vanaf')}</div>
+            <div style={{ fontSize: 28, fontWeight: 700, color: couleurAccent, letterSpacing: '-0.02em', lineHeight: 1 }}>
+              {mensualite ? mensualite.toLocaleString(locale(lang)) : '—'} €<span style={{ fontSize: 15 }}>{t('/mois*', '/maand*')}</span>
+            </div>
+          </div>
+          {lienSimulation && (
+            <a href={lienSimulation} target="_blank" rel="noopener noreferrer"
+              style={{ display: 'inline-block', padding: '9px 16px', borderRadius: 8, background: couleurAccent, color: couleurPrimaire, fontSize: 13.5, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+              {t('Simulation', 'Simulatie')}
+            </a>
+          )}
+        </div>
+        <div style={{ fontSize: 9.5, color: textMuted, marginTop: 12, lineHeight: 1.5 }}>
+          <div style={{ fontWeight: 600, color: textMain, marginBottom: 2 }}>* {avertissementLegal(lang)}</div>
+          {noteEstimation(lang)} {exemple}
+          <div style={{ marginTop: 6, fontWeight: 600, color: textCredit }}>{identificationFinance(lang)}</div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div style={{ width, fontFamily: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif', borderRadius: 16, overflow: 'hidden', border: `1px solid ${border}`, background: bg, boxShadow: '0 8px 28px rgba(22,50,79,0.12)' }}>
@@ -64,10 +99,7 @@ export function Badge({
 
         <div style={{ fontSize: 9.5, color: textMuted, marginTop: 16, lineHeight: 1.5, borderTop: `1px solid ${border}`, paddingTop: 12 }}>
           * {avertissementLegal(lang)} {noteEstimation(lang)}{' '}
-          {t(
-            `Sur base d'un exemple représentatif (apport ${Math.round(c.apportPct * 100)} %, durée ${Math.round(c.dureeMois / 12)} ans, taux débiteur ${pct(c.tauxAnnuel)}, TAEG ${pct(c.taegAnnuel)}). Sous réserve d'acceptation du dossier.`,
-            `Op basis van een representatief voorbeeld (eigen inbreng ${Math.round(c.apportPct * 100)} %, looptijd ${Math.round(c.dureeMois / 12)} jaar, debetrentevoet ${pct(c.tauxAnnuel)}, JKP ${pct(c.taegAnnuel)}). Onder voorbehoud van aanvaarding van het dossier.`
-          )}
+          {exemple}
           <div style={{ marginTop: 6, fontWeight: 600, color: textCredit }}>{identificationFinance(lang)}</div>
         </div>
       </div>
