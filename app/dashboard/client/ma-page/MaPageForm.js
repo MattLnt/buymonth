@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { ColorPicker } from '@/app/components/dashboard/ColorPicker'
 import { AgenceHero } from '@/app/components/public/AgenceHero'
@@ -107,12 +107,16 @@ export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial, polic
         </div>
 
         <label style={labelStyle}>{t('Police', 'Lettertype')}</label>
-        <div style={{ maxWidth: 320, marginBottom: 8 }}>
-          <ChoixPolice
-            valeur={theme.police || null}
-            options={[{ id: null, nom: t('BuyMonth (par défaut)', 'BuyMonth (standaard)'), famille: null }, ...polices]}
-            onChange={set('police')}
-          />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+          {[{ id: null, nom: 'BuyMonth', famille: null }, ...polices].map((p) => {
+            const actif = (theme.police || null) === p.id
+            return (
+              <button key={p.id || 'buymonth'} type="button" onClick={() => set('police')(p.id)}
+                style={{ padding: '6px 12px', borderRadius: 20, cursor: 'pointer', fontSize: 13, whiteSpace: 'nowrap', border: `1.5px solid ${actif ? '#193B5E' : '#E8EDF2'}`, background: actif ? '#193B5E' : '#fff', color: actif ? '#fff' : '#193B5E', fontFamily: p.famille || undefined }}>
+                {p.nom}
+              </button>
+            )
+          })}
         </div>
         {theme.police === 'aptos' && (
           <div style={{ fontSize: 12.5, color: '#8A6D1B', marginBottom: 8 }}>
@@ -142,54 +146,6 @@ export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial, polic
         message={t('Vos couleurs et votre police seront remplacées par celles de BuyMonth sur votre page.', 'Uw eigen kleuren en lettertype worden op uw pagina vervangen door die van BuyMonth.')}
         confirmLabel={t('Revenir au style BuyMonth', 'Terug naar de BuyMonth-stijl')}
       />
-    </div>
-  )
-}
-
-// Liste déroulante compacte des polices : chaque nom est écrit dans sa police.
-function ChoixPolice({ valeur, options, onChange }) {
-  const [open, setOpen] = useState(false)
-  const [versLeHaut, setVersLeHaut] = useState(false)
-  const ref = useRef(null)
-  const actuelle = options.find((o) => o.id === valeur) || options[0]
-
-  useEffect(() => {
-    if (!open) return
-    const fermer = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
-    document.addEventListener('mousedown', fermer)
-    return () => document.removeEventListener('mousedown', fermer)
-  }, [open])
-
-  function basculer() {
-    if (!open && ref.current) {
-      const r = ref.current.getBoundingClientRect()
-      const dessous = window.innerHeight - r.bottom
-      setVersLeHaut(dessous < 340 && r.top > dessous)
-    }
-    setOpen((o) => !o)
-  }
-
-  return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <button type="button" onClick={basculer}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, width: '100%', border: '1.5px solid #E8EDF2', borderRadius: 10, padding: '11px 12px', background: '#fff', cursor: 'pointer', fontSize: 14.5, color: '#193B5E', fontFamily: actuelle.famille || undefined }}>
-        <span>{actuelle.nom}</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5A6B7D" strokeWidth="2.5" style={{ transform: open ? 'rotate(180deg)' : 'none' }}><polyline points="6 9 12 15 18 9" /></svg>
-      </button>
-      {open && (
-        <div style={{ position: 'absolute', ...(versLeHaut ? { bottom: 'calc(100% + 6px)' } : { top: 'calc(100% + 6px)' }), left: 0, right: 0, zIndex: 60, background: '#fff', border: '1px solid #EEF2F7', borderRadius: 12, boxShadow: '0 16px 40px rgba(25,59,94,0.18)', padding: 6 }}>
-          {options.map((o) => {
-            const actif = o.id === valeur
-            return (
-              <button key={o.id || 'buymonth'} type="button" onClick={() => { onChange(o.id); setOpen(false) }}
-                style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', border: 'none', borderRadius: 8, padding: '8px 10px', background: actif ? '#F3F7FB' : 'transparent', cursor: 'pointer', fontSize: 14.5, color: '#193B5E', textAlign: 'left', fontFamily: o.famille || undefined }}>
-                <span>{o.nom}</span>
-                {actif && <span style={{ color: '#249E7C', fontSize: 13 }}>✓</span>}
-              </button>
-            )
-          })}
-        </div>
-      )}
     </div>
   )
 }
