@@ -13,7 +13,8 @@ export default async function EmbedBadgePage({ searchParams }) {
   // Langue du badge : uniquement ?lang= dans l'URL de l'iframe (site du promoteur), FR sinon
   const lang = normLang(Array.isArray(sp.lang) ? sp.lang[0] : sp.lang)
   const theme = sp.theme === 'dark' ? 'dark' : 'light'
-  let format = 'badge'
+  // Bandeau ouvert à toutes les formules (décision de Matt du 09/12/2026) ; les couleurs restent Pro+
+  const format = sp.format === 'bandeau' ? 'bandeau' : 'badge'
   const couleurPrimaire = sp.primaire ? `#${sp.primaire.replace('#', '')}` : '#16324F'
   const couleurAccent = sp.accent ? `#${sp.accent.replace('#', '')}` : '#7CB8A8'
   const couleurFond = sp.fond ? `#${sp.fond.replace('#', '')}` : null
@@ -26,11 +27,8 @@ export default async function EmbedBadgePage({ searchParams }) {
   let urlClient = null
 
   if (bienId) {
-    const bien = await prisma.bien.findUnique({ where: { id: bienId }, include: { client: { select: { formule: true } } } })
+    const bien = await prisma.bien.findUnique({ where: { id: bienId } })
     if (bien) {
-      // Bandeau réservé à la formule Pro+ (décision du 09/12/2026) : sinon, badge classique
-      const proPlus = bien.client?.formule === 'PRO_PLUS' || bien.client?.formule === 'PREMIUM'
-      if (sp.format === 'bandeau' && proPlus) format = 'bandeau'
       mensualite = bien.mensualite || (await calculMensualiteServeur(bien.prixTotal, bien.regime))
       urlClient = bien.urlClient
       // incrémente les vues du widget (fire and forget)

@@ -217,9 +217,7 @@ export function WidgetGenerator({ biens, plan, cfg: cfgProp }) {
           <label style={labelStyle}>{t('Forme', 'Vorm')}</label>
           <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
             <button type="button" onClick={() => setFormat('badge')} style={toggleBtn(format === 'badge')}>{t('Badge', 'Badge')}</button>
-            <button type="button" onClick={() => { if (isPremiumPlan) setFormat('bandeau') }} disabled={!isPremiumPlan} style={toggleBtn(format === 'bandeau', !isPremiumPlan)}>
-              {t('Bandeau', 'Banner')}{!isPremiumPlan && ' · Pro+ 🔒'}
-            </button>
+            <button type="button" onClick={() => setFormat('bandeau')} style={toggleBtn(format === 'bandeau')}>{t('Bandeau', 'Banner')}</button>
           </div>
           {format === 'bandeau' && (
             <p style={{ fontSize: 12, color: '#8A92A6', margin: '-8px 0 20px', lineHeight: 1.5 }}>
