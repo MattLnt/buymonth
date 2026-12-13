@@ -49,11 +49,19 @@ export function Sidebar({ items, societe, email, collapsed = false }) {
         .bm-nav-item:hover { background: rgba(255,255,255,0.06) !important; }
         .bm-bottomnav::-webkit-scrollbar { display: none; }
         .bm-bottomnav { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Barre de défilement du menu : fine, discrète, visible seulement au survol */
+        .bm-side-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color 0.2s; }
+        .bm-side-scroll:hover { scrollbar-color: rgba(255,255,255,0.22) transparent; }
+        .bm-side-scroll::-webkit-scrollbar { width: 6px; }
+        .bm-side-scroll::-webkit-scrollbar-track { background: transparent; }
+        .bm-side-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
+        .bm-side-scroll:hover::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); }
+        .bm-side-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.38); }
       `}</style>
 
       {/* SIDEBAR DESKTOP */}
-      <aside className="bm-desktop" style={{ width: collapsed ? 68 : 248, flexShrink: 0, background: '#16324F', minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh', overflowY: 'auto', overflowX: 'hidden', transition: 'width 0.25s ease', zIndex: 50 }}>
-        <div style={{ padding: collapsed ? '20px 0' : '20px 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: '1px solid rgba(255,255,255,0.07)', minHeight: 68 }}>
+      <aside className="bm-desktop" style={{ width: collapsed ? 68 : 248, flexShrink: 0, background: '#16324F', minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh', overflow: 'hidden', transition: 'width 0.25s ease', zIndex: 50 }}>
+        <div style={{ padding: collapsed ? '20px 0' : '20px 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: '1px solid rgba(255,255,255,0.07)', minHeight: 68, flexShrink: 0 }}>
           <Link href="/" style={{ fontSize: collapsed ? 0 : 21, fontWeight: 700, color: '#fff', textDecoration: 'none', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center' }}>
             {collapsed ? (
               <span style={{ fontSize: 21, color: '#7CB8A8' }}>B</span>
@@ -64,7 +72,7 @@ export function Sidebar({ items, societe, email, collapsed = false }) {
         </div>
 
         {!collapsed && societe && (
-          <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ flexShrink: 0, padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#7CB8A8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#16324F', flexShrink: 0 }}>
               {societe?.[0]?.toUpperCase()}
             </div>
@@ -75,7 +83,7 @@ export function Sidebar({ items, societe, email, collapsed = false }) {
           </div>
         )}
 
-        <nav style={{ flex: 1, padding: collapsed ? '12px 8px' : '14px 12px', overflowY: 'auto' }}>
+        <nav className="bm-side-scroll" style={{ flex: 1, minHeight: 0, padding: collapsed ? '12px 8px' : '14px 12px', overflowY: 'auto', overflowX: 'hidden' }}>
           {items.map((item, i) => {
             if (item.section) {
               return (
@@ -94,7 +102,7 @@ export function Sidebar({ items, societe, email, collapsed = false }) {
           })}
         </nav>
 
-        <div style={{ padding: collapsed ? '12px 8px' : '12px 12px', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+        <div style={{ flexShrink: 0, padding: collapsed ? '12px 8px' : '12px 12px', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
           <button onClick={() => signOut({ callbackUrl: '/' })} className="bm-nav-item" title={collapsed ? t('Déconnexion', 'Uitloggen') : ''}
             style={{ display: 'flex', alignItems: 'center', gap: collapsed ? 0 : 11, justifyContent: collapsed ? 'center' : 'flex-start', width: '100%', padding: collapsed ? '11px 0' : '10px 11px', borderRadius: 9, background: 'transparent', border: 'none', color: '#7C8AA0', fontSize: 13.5, cursor: 'pointer' }}>
             <Icon name="logout" size={18} />
