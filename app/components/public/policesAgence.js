@@ -4,6 +4,7 @@
 // Polices hébergées par BuyMonth : aucun appel à Google depuis le navigateur du visiteur.
 // preload: false : le fichier n'est téléchargé que si la page affiche cette police.
 import { Inter, Poppins, Lato, Open_Sans, Raleway, Lora, Playfair_Display } from 'next/font/google'
+import localFont from 'next/font/local'
 import { POLICES_AGENCE } from '@/lib/themeAgence'
 
 const inter = Inter({ subsets: ['latin'], display: 'swap', preload: false })
@@ -14,10 +15,22 @@ const raleway = Raleway({ subsets: ['latin'], display: 'swap', preload: false })
 const lora = Lora({ subsets: ['latin'], display: 'swap', preload: false })
 const playfair = Playfair_Display({ subsets: ['latin'], display: 'swap', preload: false })
 
-// Aptos (Microsoft) n'existe pas en police web libre : elle s'affiche chez les visiteurs
-// qui l'ont sur leur ordinateur (Office récent) ; sinon une police système proche prend le relais.
+// Aptos (Microsoft) : fichiers fournis par Valentino le 13/12/2026, hébergés à la demande de Matt.
+// Seules les graisses utilisées par la page sont livrées (400, 600, 700, 800).
+const aptos = localFont({
+  src: [
+    { path: './fonts/aptos/Aptos.ttf', weight: '400', style: 'normal' },
+    { path: './fonts/aptos/Aptos-SemiBold.ttf', weight: '600', style: 'normal' },
+    { path: './fonts/aptos/Aptos-Bold.ttf', weight: '700', style: 'normal' },
+    { path: './fonts/aptos/Aptos-ExtraBold.ttf', weight: '800', style: 'normal' },
+  ],
+  display: 'swap',
+  preload: false,
+  fallback: ['Segoe UI', 'system-ui', 'sans-serif'],
+})
+
 const FAMILLES = {
-  aptos: "Aptos, 'Segoe UI', system-ui, -apple-system, sans-serif",
+  aptos: aptos.style.fontFamily,
   inter: inter.style.fontFamily,
   poppins: poppins.style.fontFamily,
   lato: lato.style.fontFamily,

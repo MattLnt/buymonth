@@ -118,11 +118,6 @@ export function MaPageForm({ client, slug, enLigne, nbBiens, themeInitial, polic
             )
           })}
         </div>
-        {theme.police === 'aptos' && (
-          <div style={{ fontSize: 12.5, color: '#8A6D1B', marginBottom: 8 }}>
-            {t("Aptos est une police Microsoft : elle s'affiche chez les visiteurs qui l'ont sur leur ordinateur (Office récent). Les autres voient une police très proche.", 'Aptos is een lettertype van Microsoft: het verschijnt bij bezoekers die het op hun computer hebben (recente Office). Anderen zien een sterk gelijkend lettertype.')}
-          </div>
-        )}
         <div style={{ marginBottom: 24 }} />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
