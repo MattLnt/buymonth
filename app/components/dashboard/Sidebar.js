@@ -50,9 +50,13 @@ export function Sidebar({ items, societe, email, collapsed = false }) {
         .bm-bottomnav::-webkit-scrollbar { display: none; }
         .bm-bottomnav { -ms-overflow-style: none; scrollbar-width: none; }
         /* Barre de défilement du menu : fine, discrète, visible seulement au survol */
-        .bm-side-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color 0.2s; }
-        .bm-side-scroll:hover { scrollbar-color: rgba(255,255,255,0.22) transparent; }
+        /* Chrome, Edge, Safari : barre sur mesure, sans flèches. Firefox : réglages standard. */
+        @supports not selector(::-webkit-scrollbar) {
+          .bm-side-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+          .bm-side-scroll:hover { scrollbar-color: rgba(255,255,255,0.22) transparent; }
+        }
         .bm-side-scroll::-webkit-scrollbar { width: 6px; }
+        .bm-side-scroll::-webkit-scrollbar-button { display: none; height: 0; }
         .bm-side-scroll::-webkit-scrollbar-track { background: transparent; }
         .bm-side-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
         .bm-side-scroll:hover::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); }
